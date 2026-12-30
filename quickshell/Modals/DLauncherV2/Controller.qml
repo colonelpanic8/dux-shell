@@ -1008,10 +1008,11 @@ Item {
         });
     }
 
-    function _sendDmenuMultiSelection(items) {
+    function _sendDmenuMultiSelection(items, keybindN) {
         _writeDmenuSelection({
             kind: "multi",
-            items: items
+            items: items,
+            keybindN: keybindN || 0
         });
     }
 
@@ -1034,7 +1035,7 @@ Item {
             _toggleDmenuMultiSelect(selectedItem);
     }
 
-    function confirmDmenuMultiSelection() {
+    function confirmDmenuMultiSelection(keybindN) {
         var chosen = dmenuMultiSelected.slice();
         if (chosen.length > 0) {
             chosen.sort(function (a, b) {
@@ -1054,18 +1055,18 @@ Item {
                     });
             }
             if (items.length > 0) {
-                _sendDmenuMultiSelection(items);
+                _sendDmenuMultiSelection(items, keybindN);
                 itemExecuted();
                 return;
             }
         }
         if (selectedItem && selectedItem.type === "dmenu" && !selectedItem.data.nonSelectable) {
-            _sendDmenuRowSelection(selectedItem);
+            _sendDmenuRowSelection(selectedItem, keybindN);
             itemExecuted();
             return;
         }
         if (searchQuery && !dmenuOnlyMatch && !dmenuNoCustom) {
-            _sendDmenuFreeText(searchQuery);
+            _sendDmenuFreeText(searchQuery, keybindN);
             itemExecuted();
         }
     }
@@ -1073,15 +1074,7 @@ Item {
     function acceptDmenuViaKeybind(n) {
         if (searchMode !== "dmenu")
             return;
-        if (selectedItem && selectedItem.type === "dmenu" && !selectedItem.data.nonSelectable) {
-            _sendDmenuRowSelection(selectedItem, n);
-            itemExecuted();
-            return;
-        }
-        if (searchQuery && !dmenuOnlyMatch && !dmenuNoCustom) {
-            _sendDmenuFreeText(searchQuery, n);
-            itemExecuted();
-        }
+        confirmDmenuMultiSelection(n);
     }
 
     function loadPluginCategories(pluginId) {
